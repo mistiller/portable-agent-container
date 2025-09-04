@@ -1,0 +1,49 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "syscalls": [
+    {
+      "names": [
+        "exit", "exit_group", "brk", "mmap", "mprotect", "munmap",
+        "read", "write", "open", "close", "fstat", "lseek",
+        "rt_sigprocmask", "sigreturn", "gettimeofday", "time",
+        "arch_prctl", "set_tid_address", "set_robust_list",
+        "futex", "sched_yield", "madvise", "readlink", "execve",
+        "access", "pipe", "dup", "dup2", "fcntl", "ioctl",
+        "writev", "pread64", "pwrite64", "fsync", "ftruncate",
+        "fchdir", "fchmod", "fchown", "getdents", "getcwd",
+        "getegid", "geteuid", "getgid", "getuid", "lchown",
+        "link", "lstat", "mkdir", "mknod", "stat", "symlink",
+        "umask", "unlink", "utime", "wait4", "clone", "fork",
+        "vfork", "getpid", "getppid", "gettid", "setsid", "kill",
+        "tgkill", "rt_sigaction", "rt_sigprocmask", "rt_sigreturn",
+        "sigaction", "signal", "sigprocmask", "timer_create",
+        "timer_delete", "timer_getoverrun", "timer_gettime",
+        "timer_settime", "timerfd_create", "timerfd_gettime",
+        "timerfd_settime", "nanosleep", "clock_gettime",
+        "clock_getres", "clock_nanosleep", "clock_settime",
+        "sched_getaffinity", "sched_getparam", "sched_getscheduler",
+        "sched_setscheduler", "sched_yield", "sched_get_priority_max",
+        "sched_get_priority_min", "sched_rr_get_interval",
+        "sched_setparam", "epoll_create", "epoll_create1",
+        "epoll_ctl", "epoll_wait", "epoll_pwait", "eventfd",
+        "eventfd2", "signalfd", "signalfd4", "inotify_init",
+        "inotify_init1", "inotify_add_watch", "inotify_rm_watch",
+        "poll", "ppoll", "select", "pselect6", "dup", "dup2",
+        "dup3", "fcntl", "fcntl64", "ioctl", "io_setup",
+        "io_destroy", "io_getevents", "io_submit", "io_cancel",
+        "io_pgetevents", "pread64", "preadv", "pwrite64",
+        "pwritev", "read", "readahead", "readv", "recv",
+        "recvfrom", "recvmsg", "send", "sendfile", "sendfile64",
+        "sendto", "sendmsg", "splice", "tee", "vmsplice",
+        "write", "writev", "getsockopt", "setsockopt", "socket",
+        "socketpair", "bind", "connect", "getsockname",
+        "getpeername", "listen", "recv", "recvfrom", "recvmsg",
+        "send", "sendmsg", "sendto", "shutdown", "accept",
+        "accept4", "mlock", "mlockall", "munlock", "munlockall",
+        "mprotect", "msync", "madvise", "mincore", "prctl",
+        "capget", "capset"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}

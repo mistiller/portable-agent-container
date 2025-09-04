@@ -1,0 +1,58 @@
+{
+  "$schema": "https://charm.land/crush.json",
+  "mcp":{
+    "fetch": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-fetch"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@executeautomation/playwright-mcp-server"]
+    }
+  },
+  "lsp": {
+    "typescript": {
+      "command": "typescript-language-server",
+      "args": [
+        "--stdio"
+      ]
+    },
+    "go": {
+      "command": "gopls"
+    },
+    "python": {
+      "command": "pylsp",
+      "options": {
+        "pylsp.plugins.jedi_completion.enabled": true,
+        "pylsp.plugins.jedi_completion.include_params": true,
+        "pylsp.plugins.jedi_completion.fuzzy": true,
+        "pylsp.plugins.jedi_completion.eager": false,
+        "pylsp.plugins.jedi_completion.resolve_at_most": 25,
+        "pylsp.plugins.jedi_completion.cache_for": ["pandas", "numpy", "tensorflow", "matplotlib"],
+        "pylsp.plugins.jedi_definition.enabled": true,
+        "pylsp.plugins.jedi_definition.follow_imports": true,
+        "pylsp.plugins.jedi_definition.follow_builtin_imports": true,
+        "pylsp.plugins.jedi_hover.enabled": true,
+        "pylsp.plugins.jedi_references.enabled": true,
+        "pylsp.plugins.jedi_signature_help.enabled": true,
+        "pylsp.plugins.jedi_symbols.enabled": true,
+        "pylsp.plugins.jedi_symbols.all_scopes": true,
+        "pylsp.plugins.jedi_symbols.include_import_symbols": true,
+        "pylsp.plugins.pyflakes.enabled": true,
+        "pylsp.plugins.mccabe.enabled": true,
+        "pylsp.plugins.mccabe.threshold": 15,
+        "pylsp.plugins.pycodestyle.enabled": true,
+        "pylsp.plugins.pycodestyle.maxLineLength": 88,
+        "pylsp.plugins.yapf.enabled": true,
+        "pylsp.plugins.preload.enabled": true,
+        "pylsp.plugins.rope_autoimport.enabled": true,
+        "pylsp.plugins.rope_autoimport.completions.enabled": true,
+        "pylsp.plugins.rope_autoimport.code_actions.enabled": true,
+        "pylsp.signature.formatter": "black",
+        "pylsp.signature.line_length": 88
+      }
+    }
+  }
+}
