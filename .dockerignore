@@ -1,0 +1,32 @@
+# Ignore everything by default
+*
+
+# Allow Dockerfile itself
+!Dockerfile
+
+# Allow configuration files and directories
+!config/
+!config/**
+
+# Explicitly allow security profiles
+!config/security/
+!config/security/**
+
+# Allow scripts directory
+!scripts/
+!scripts/**
+
+# Allow specific config files
+!crush.json
+!opencode.json
+
+# Exclude development-specific files from production
+!*.yaml
+!*.yml
+
+# Exclude OS-specific trash directories
+.Trash
+.Trash-*
+.DS_Store
+.AppleDouble
+.fseventsd

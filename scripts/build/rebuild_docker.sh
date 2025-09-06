@@ -32,7 +32,7 @@ else
     log_info "No existing image found"
 fi
 
-# Build fresh image
+# Build fresh image from correct context
 log_info "Building fresh Docker image $IMAGE_NAME..."
 if docker build -t "$IMAGE_NAME" . --no-cache; then
     log_info "Image built successfully"

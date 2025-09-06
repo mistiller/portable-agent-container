@@ -29,7 +29,8 @@ RUN chmod 644 /home/devuser/.config/crush/crush.json /home/devuser/.config/openc
 # Set working directory
 WORKDIR /workspace
 
-# Security: Set proper permissions for user home
+# Security: Set proper permissions for user homey
+
 RUN chmod 750 /home/devuser && \
     find /home/devuser -type d -exec chmod 755 {} \; && \
     find /home/devuser -type f -exec chmod 644 {} \;

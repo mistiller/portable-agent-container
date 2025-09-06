@@ -4,9 +4,9 @@ set -e  # Exit on any error
 
 # Production Configuration
 IMAGE_NAME="agent-container"
-BUILD_CONTEXT="."
+BUILD_CONTEXT="../.."
 DOCKERFILE="Dockerfile"
-CONFIG_FILE="crush.json"
+CONFIG_FILE="config/crush.json"
 HOST_WORKDIR="${HOST_WORKDIR:-$(pwd)}"
 CONTAINER_WORKDIR="/workspace"
 
@@ -38,19 +38,23 @@ log_debug() {
 security_check() {
     log_info "Performing security checks..."
     
+    # Get script directory for relative paths
+    local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    local project_root="$(cd "$script_dir/../.." && pwd)"
+    
     # Check if required files exist
     local missing_files=()
-    if [ ! -f "$DOCKERFILE" ]; then
+    if [ ! -f "$project_root/$DOCKERFILE" ]; then
         missing_files+=("$DOCKERFILE")
     fi
-    if [ ! -f "$CONFIG_FILE" ]; then
+    if [ ! -f "$project_root/$CONFIG_FILE" ]; then
         missing_files+=("$CONFIG_FILE")
     fi
-    if [ ! -f "seccomp-profile.json" ]; then
-        missing_files+=("seccomp-profile.json")
+    if [ ! -f "$project_root/config/security/seccomp-profile.json" ]; then
+        missing_files+=("config/security/seccomp-profile.json")
     fi
-    if [ ! -f "apparmor-profile" ]; then
-        missing_files+=("apparmor-profile")
+    if [ ! -f "$project_root/config/security/apparmor-profile" ]; then
+        missing_files+=("config/security/apparmor-profile")
     fi
     
     if [ ${#missing_files[@]} -ne 0 ]; then
@@ -59,12 +63,12 @@ security_check() {
     fi
     
     # Check if AppArmor is enabled
-    if ! grep -q "Y" /sys/module/apparmor/parameters/enabled 2>/dev/null; then
+    if [ -f /sys/module/apparmor/parameters/enabled ] && [ "$(cat /sys/module/apparmor/parameters/enabled)" != "Y" ]; then
         log_warn "AppArmor is not enabled. Container security will be reduced."
     fi
     
     # Check if seccomp is available
-    if ! docker info | grep -q "seccomp"; then
+    if ! docker info 2>/dev/null | grep -q "seccomp"; then
         log_warn "Seccomp support not detected. Container security will be reduced."
     fi
     
@@ -75,8 +79,8 @@ security_check() {
 build_image() {
     log_info "Building Docker image with security scanning..."
     
-    # Build with security scanning
-    if docker build -t "$IMAGE_NAME" "$BUILD_CONTEXT" --no-cache; then
+    # Build with security scanning from current directory
+    if docker build -t "$IMAGE_NAME" . --no-cache; then
         log_info "Image built successfully"
         
         # Run vulnerability scan
@@ -104,8 +108,8 @@ run_production_container() {
     --tmpfs /home/devuser/.cache:rw,noexec,nosuid,size=50m \
     --tmpfs /home/devuser/.local:rw,noexec,nosuid,size=50m \
     --security-opt=no-new-privileges \
-    --security-opt=seccomp=./seccomp-profile.json \
-    --security-opt=apparmor=./apparmor-profile \
+    --security-opt=seccomp="$project_root/config/security/seccomp-profile.json" \
+    --security-opt=apparmor="$project_root/config/security/apparmor-profile" \
     --cap-drop=ALL \
     --cap-add=CHOWN \
     --cap-add=DAC_OVERRIDE \
@@ -136,10 +140,6 @@ run_production_container() {
     --ulimit nofile=1024:1024 \
     --ulimit nproc=512:512 \
     --ulimit stack=8192:8192 \
-    --health-cmd=\"crush --version\" \
-    --health-interval=30s \
-    --health-timeout=10s \
-    --health-retries=3 \
     --log-driver=json-file \
     --log-opt=max-size=10m \
     --log-opt=max-file=3 \

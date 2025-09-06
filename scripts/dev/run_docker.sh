@@ -4,9 +4,9 @@ set -e  # Exit on any error
 
 # Configuration
 IMAGE_NAME="agent-container"
-BUILD_CONTEXT="."
+BUILD_CONTEXT="../.."
 DOCKERFILE="Dockerfile"
-CONFIG_FILE="crush.json"
+CONFIG_FILE="config/crush.json"
 HOST_WORKDIR="${HOST_WORKDIR:-$(pwd)}"
 CONTAINER_WORKDIR="/workspace"
 
@@ -58,7 +58,20 @@ check_image_fresh() {
     
     # Get image creation time
     local image_created=$(docker inspect --format='{{.Created}}' "$IMAGE_NAME" | cut -d'T' -f1)
-    local file_modified=$(stat -f "%Sm" "$DOCKERFILE" 2>/dev/null || stat -c "%y" "$DOCKERFILE" | cut -d'T' -f1)
+    
+    # Get file modification time with platform compatibility
+    if command -v stat >/dev/null 2>&1; then
+        if [[ "$(uname -s)" == "Darwin" ]]; then
+            local file_modified=$(stat -f "%Sm" "$DOCKERFILE" | cut -d'T' -f1)
+            local config_modified=$(stat -f "%Sm" "$CONFIG_FILE" | cut -d'T' -f1)
+        else
+            local file_modified=$(stat -c "%y" "$DOCKERFILE" | cut -d'T' -f1)
+            local config_modified=$(stat -c "%y" "$CONFIG_FILE" | cut -d'T' -f1)
+        fi
+    else
+        log_warn "stat command not available, skipping file modification time checks"
+        return 0
+    fi
     
     if [[ "$image_created" < "$file_modified" ]]; then
         log_warn "Image is older than Dockerfile, rebuild needed"
@@ -66,7 +79,6 @@ check_image_fresh() {
     fi
     
     # Check if crush.json is newer than image
-    local config_modified=$(stat -f "%Sm" "$CONFIG_FILE" 2>/dev/null || stat -c "%y" "$CONFIG_FILE" | cut -d'T' -f1)
     if [[ "$image_created" < "$config_modified" ]]; then
         log_warn "Configuration file is newer than image, rebuild needed"
         return 1
@@ -94,8 +106,8 @@ cleanup_old_images() {
 build_image() {
     log_info "Building Docker image $IMAGE_NAME..."
     
-    # Build without cache to avoid multi-stage build cache issues
-    if docker build -t "$IMAGE_NAME" "$BUILD_CONTEXT" --no-cache; then
+    # Build without cache from current directory context
+    if docker build -t "$IMAGE_NAME" . --no-cache; then
         log_info "Image built successfully"
     else
         log_error "Failed to build image"
@@ -133,8 +145,8 @@ run_container() {
     --tmpfs /home/devuser/.cache:rw,noexec,nosuid,size=50m \
     --tmpfs /home/devuser/.local:rw,noexec,nosuid,size=50m \
     --security-opt=no-new-privileges \
-    --security-opt=seccomp=./seccomp-profile.json \
-    --security-opt=apparmor=./apparmor-profile \
+    --security-opt=seccomp="$(pwd)/config/security/seccomp-profile.json" \
+    --security-opt=apparmor="$(pwd)/config/security/apparmor-profile" \
     --cap-drop=ALL \
     --cap-add=CHOWN \
     --cap-add=DAC_OVERRIDE \

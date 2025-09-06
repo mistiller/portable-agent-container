@@ -47,7 +47,7 @@ test_build_security() {
     log_info "Test 1: Building Docker image with security features..."
     
     # Build the image
-    if docker build -t "$IMAGE_NAME" . --no-cache; then
+    if docker build -t "$IMAGE_NAME" ../.. --no-cache; then
         log_info "✓ Docker image built successfully"
         
         # Check image layers for security
@@ -93,8 +93,11 @@ test_filesystem_protection() {
         
         # Test noexec on tmpfs
         log_debug "Testing noexec on tmpfs..."
-        echo 'echo "test"' > /tmp/test.sh
-        docker cp /tmp/test.sh "$TEST_CONTAINER_NAME:/tmp/test.sh"
+        local temp_dir=$(mktemp -d)
+        echo 'echo "test"' > "$temp_dir/test.sh"
+        docker cp "$temp_dir/test.sh" "$TEST_CONTAINER_NAME:/tmp/test.sh"
+        rm -f "$temp_dir/test.sh"
+        rmdir "$temp_dir"
         if docker exec "$TEST_CONTAINER_NAME" bash /tmp/test.sh 2>/dev/null; then
             log_error "✗ noexec test failed - script executed from tmpfs"
             return 1
@@ -115,8 +118,10 @@ test_security_profiles() {
     
     # Check if seccomp profile is valid
     log_debug "Testing seccomp profile..."
-    if command -v docker &> /dev/null && docker info | grep -q "seccomp"; then
-        if docker run --rm --security-opt seccomp=./seccomp-profile.json "$IMAGE_NAME" echo "seccomp test" >/dev/null 2>&1; then
+    if command -v docker &> /dev/null && docker info 2>/dev/null | grep -q "seccomp"; then
+        local script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        local seccomp_path="$script_dir/../config/security/seccomp-profile.json"
+        if [ -f "$seccomp_path" ] && docker run --rm --security-opt seccomp="$seccomp_path" "$IMAGE_NAME" echo "seccomp test" >/dev/null 2>&1; then
             log_info "✓ Seccomp profile is valid"
         else
             log_warn "✗ Seccomp profile has issues"
@@ -233,15 +238,24 @@ test_security_capabilities() {
         
         # Check capabilities
         log_debug "Testing capabilities..."
-        capabilities=$(docker inspect "$TEST_CONTAINER_NAME" --format='{{.HostConfig.CapAdd}}')
-        if echo "$capabilities" | grep -q "CHOWN\|DAC_OVERRIDE\|FOWNER\|SETGID\|SETUID\|KILL\|NET_BIND_SERVICE"; then
+        capabilities=$(docker inspect "$TEST_CONTAINER_NAME" --format='{{.HostConfig.CapAdd}}' | tr ',' '\n' | grep -v '^\s*$' | sort)
+        required_caps=("CHOWN" "DAC_OVERRIDE" "FOWNER" "SETGID" "SETUID" "KILL" "NET_BIND_SERVICE")
+        missing_caps=()
+        
+        for cap in "${required_caps[@]}"; do
+            if ! echo "$capabilities" | grep -q "$cap"; then
+                missing_caps+=("$cap")
+            fi
+        done
+        
+        if [ ${#missing_caps[@]} -eq 0 ]; then
             log_info "✓ Required capabilities are present"
         else
-            log_warn "✗ Required capabilities not found"
+            log_warn "✗ Missing capabilities: ${missing_caps[*]}"
         fi
         
         # Check dropped capabilities
-        dropped_capabilities=$(docker inspect "$TEST_CONTAINER_NAME" --format='{{.HostConfig.CapDrop}}')
+        dropped_capabilities=$(docker inspect "$TEST_CONTAINER_NAME" --format='{{.HostConfig.CapDrop}}' | tr ',' '\n' | grep -v '^\s*$' | sort)
         if echo "$dropped_capabilities" | grep -q "ALL"; then
             log_info "✓ All capabilities dropped except required ones"
         else
