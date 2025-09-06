@@ -87,7 +87,9 @@ A glamorous, interactive development environment powered by [gum](https://github
 - **Status Monitoring**: Real-time container status display
 
 ### Container Interface (`container-entrypoint.sh`)
-- **Development Menu**: Interactive development tools and configuration
+- **Simplified Tool Menu**: Direct access to core development tools
+- **Quick Sessions**: One-click start sessions for crush, goose, opencode, and aider
+- **Goose Configuration**: Integrated configuration management for Goose
 - **Production Dashboard**: Real-time monitoring and status display
 - **Security Testing**: Comprehensive security validation
 - **Health Monitoring**: Visual health indicators and metrics
@@ -212,9 +214,10 @@ aider app.py utils.py tests.py
 **Documentation:** [Aider Usage Guide](https://aider.chat/docs/usage.html)
 
 ### Development Features
+- **Simplified Tool Access**: Direct session starters for all AI tools
 - **Interactive Shell**: Full shell access with custom environment
 - **Configuration Management**: API key and directory management
-- **Tool Selection**: Choose from available development tools
+- **Goose Configuration**: Built-in configuration editor for Goose
 - **Health Monitoring**: Real-time system health checks
 - **Log Management**: Structured logging with filtering
 
@@ -409,7 +412,14 @@ docker run --rm agent-container test
 
 # Or use interactive mode
 ./scripts/run.sh
-# Select "Development Environment"
+# Select "Development Environment" → "🛠️ Development Tools"
+# Choose from simplified tool options:
+# • 🤖 crush - Start Session
+# • 🦆 goose - Start Session
+# • 🦆 goose - Configure
+# • 🔑 opencode - Start Session
+# • 🤖 aider - Start Session
+# • 🐚 shell - Interactive Terminal
 ```
 
 ### 2. Testing

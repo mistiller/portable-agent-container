@@ -5,12 +5,7 @@ set -e
 # Gum-powered container entrypoint script
 # This script provides interactive menus and interfaces for the container
 
-# Colors and styling
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m' # No Color
+# Colors and styling are now sourced from gum-utils.sh
 
 # Get environment from command line argument or default to dev
 ENVIRONMENT=${1:-dev}
@@ -191,27 +186,56 @@ show_tool_menu() {
     show_header "🛠️  Development Tools"
     
     TOOL=$(gum choose \
-        "🤖 crush" \
-        "🦆 goose" \
-        "🔑 opencode" \
-        "🤖 aider" \
-        "🐚 shell" \
+        "🤖 crush - Start Session" \
+        "🦆 goose - Start Session" \
+        "🦆 goose - Configure" \
+        "🔑 opencode - Start Session" \
+        "🤖 aider - Start Session" \
+        "🐚 shell - Interactive Terminal" \
         "🔙 Back")
     
     case $TOOL in
-        "🤖 crush")
-            run_crush_tool
+        "🤖 crush - Start Session")
+            show_header "🤖 crush - AI Coding Assistant"
+            show_info "Starting crush interactive session..."
+            gum spin --spinner dot --title "Starting crush..." -- crush
             ;;
-        "🦆 goose")
-            run_goose_tool
+        "🦆 goose - Start Session")
+            show_header "🦆 goose - AI-Powered Agent"
+            show_info "Starting goose interactive session..."
+            gum spin --spinner dot --title "Starting goose..." -- goose
             ;;
-        "🔑 opencode")
-            run_opencode_tool
+        "🦆 goose - Configure")
+            show_header "🦆 goose - Configuration"
+            show_info "Opening goose configuration..."
+            if [ -f "/home/devuser/.config/goose/config.yaml" ]; then
+                ${EDITOR:-nano} "/home/devuser/.config/goose/config.yaml"
+            elif [ -f "/config/goose/config.yaml" ]; then
+                ${EDITOR:-nano} "/config/goose/config.yaml"
+            else
+                show_warning "Goose configuration file not found"
+                show_info "Creating new configuration..."
+                mkdir -p "/home/devuser/.config/goose"
+                cat > "/home/devuser/.config/goose/config.yaml" << EOF
+provider: openai
+model: gpt-4o
+api_key: \${OPENAI_API_KEY}
+EOF
+                ${EDITOR:-nano} "/home/devuser/.config/goose/config.yaml"
+            fi
+            show_success "Configuration updated"
             ;;
-        "🤖 aider")
-            run_aider_tool
+        "🔑 opencode - Start Session")
+            show_header "🔑 opencode - AI Service Integration"
+            show_info "Starting opencode session..."
+            gum spin --spinner dot --title "Starting opencode..." -- opencode
             ;;
-        "🐚 shell")
+        "🤖 aider - Start Session")
+            show_header "🤖 aider - Pair Programming Tool"
+            show_info "Starting aider session..."
+            gum spin --spinner dot --title "Starting aider..." -- aider
+            ;;
+        "🐚 shell - Interactive Terminal")
             run_shell
             ;;
         "🔙 Back")
@@ -573,142 +597,7 @@ EOF
     echo "$HELP_CONTENT" | gum pager
 }
 
-# Tool execution functions
-run_crush_tool() {
-    show_header "🤖 crush - AI Coding Assistant"
-    
-    # Get crush command options
-    ACTION=$(gum choose \
-        "💻 Interactive Session" \
-        "📝 Generate Code" \
-        "🔧 Fix Issues" \
-        "📚 Documentation" \
-        "🔙 Back")
-    
-    case $ACTION in
-        "💻 Interactive Session")
-            gum spin --spinner dot --title "Starting crush interactive session..." -- crush
-            ;;
-        "📝 Generate Code")
-            PROMPT=$(gum input --placeholder "Enter your coding request...")
-            if [ -n "$PROMPT" ]; then
-                gum spin --spinner dot --title "Generating code..." -- crush "$PROMPT"
-            fi
-            ;;
-        "🔧 Fix Issues")
-            gum spin --spinner dot --title "Analyzing code for issues..." -- crush --fix
-            ;;
-        "📚 Documentation")
-            gum spin --spinner dot --title "Generating documentation..." -- crush --docs
-            ;;
-        "🔙 Back")
-            return
-            ;;
-    esac
-}
-
-run_goose_tool() {
-    show_header "🦆 goose - Database Migration Tool"
-    
-    ACTION=$(gum choose \
-        "🚀 Create Migration" \
-        "📋 Apply Migrations" \
-        "🔄 Rollback" \
-        "📊 Status" \
-        "🔙 Back")
-    
-    case $ACTION in
-        "🚀 Create Migration")
-            NAME=$(gum input --placeholder "Enter migration name...")
-            if [ -n "$NAME" ]; then
-                goose create "$NAME" sql
-            fi
-            ;;
-        "📋 Apply Migrations")
-            gum spin --spinner dot --title "Applying migrations..." -- goose up
-            ;;
-        "🔄 Rollback")
-            gum spin --spinner dot --title "Rolling back migrations..." -- goose down
-            ;;
-        "📊 Status")
-            echo "DEBUG: Checking goose installation..." >&2
-            which goose 2>&1 || echo "DEBUG: goose not found in PATH" >&2
-            ls -la $(which goose 2>/dev/null) 2>&1 || echo "DEBUG: goose binary not found" >&2
-            file $(which goose 2>/dev/null) 2>&1 || echo "DEBUG: cannot check goose file type" >&2
-            goose --version 2>&1 || echo "DEBUG: goose version check failed" >&2
-            goose status | gum pager
-            ;;
-        "🔙 Back")
-            return
-            ;;
-    esac
-}
-
-run_opencode_tool() {
-    show_header "🔑 opencode - AI Service Integration"
-    
-    ACTION=$(gum choose \
-        "🤖 Chat with AI" \
-        "📝 Generate Content" \
-        "🔧 Configure Services" \
-        "📊 Service Status" \
-        "🔙 Back")
-    
-    case $ACTION in
-        "🤖 Chat with AI")
-            opencode chat
-            ;;
-        "📝 Generate Content")
-            PROMPT=$(gum input --placeholder "Enter content generation request...")
-            if [ -n "$PROMPT" ]; then
-                opencode generate "$PROMPT"
-            fi
-            ;;
-        "🔧 Configure Services")
-            opencode config
-            ;;
-        "📊 Service Status")
-            opencode status | gum pager
-            ;;
-        "🔙 Back")
-            return
-            ;;
-    esac
-}
-
-run_aider_tool() {
-    show_header "🤖 aider - Pair Programming Tool"
-    
-    ACTION=$(gum choose \
-        "🚀 Start Session" \
-        "📝 Review Code" \
-        "🔧 Fix Issues" \
-        "📚 Learn Together" \
-        "🔙 Back")
-    
-    case $ACTION in
-        "🚀 Start Session")
-            echo "DEBUG: Checking aider installation and permissions..." >&2
-            which aider 2>&1 || echo "DEBUG: aider not found in PATH" >&2
-            ls -la /home/devuser/.local/bin/aider 2>&1 || echo "DEBUG: aider binary not found" >&2
-            file /home/devuser/.local/bin/aider 2>&1 || echo "DEBUG: cannot check aider file type" >&2
-            /home/devuser/.local/bin/aider --version 2>&1 || echo "DEBUG: aider version check failed" >&2
-            aider
-            ;;
-        "📝 Review Code")
-            aider --review
-            ;;
-        "🔧 Fix Issues")
-            aider --fix
-            ;;
-        "📚 Learn Together")
-            aider --learn
-            ;;
-        "🔙 Back")
-            return
-            ;;
-    esac
-}
+# Tool execution functions are now integrated directly into the simplified menu
 
 run_shell() {
     show_header "🐚 Interactive Shell"

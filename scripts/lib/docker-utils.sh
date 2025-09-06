@@ -3,15 +3,17 @@
 # Docker utility functions library
 # This library provides common Docker functions for container scripts
 
-# Colors and styling
-readonly RED='\033[0;31m'
-readonly GREEN='\033[0;32m'
-readonly YELLOW='\033[1;33m'
-readonly BLUE='\033[0;34m'
-readonly MAGENTA='\033[0;35m'
-readonly CYAN='\033[0;36m'
-readonly WHITE='\033[0;37m'
-readonly NC='\033[0m' # No Color
+# Colors and styling - only define if not already defined by gum-utils.sh
+if [ -z "${RED:-}" ]; then
+    readonly RED='\033[0;31m'
+    readonly GREEN='\033[0;32m'
+    readonly YELLOW='\033[1;33m'
+    readonly BLUE='\033[0;34m'
+    readonly MAGENTA='\033[0;35m'
+    readonly CYAN='\033[0;36m'
+    readonly WHITE='\033[0;37m'
+    readonly NC='\033[0m' # No Color
+fi
 
 # Default container settings
 readonly DEFAULT_IMAGE_NAME="agent-container"
